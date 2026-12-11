@@ -7,6 +7,11 @@ name: Docker
 
 on:
   workflow_dispatch:
+    inputs:
+      neo4j2owl_jar_url:
+        description: 'Optional URL of an owl2neo4jcsv.jar (e.g. a neo4j2owl release asset) to use instead of scripts/owl2neo4jcsv.jar'
+        required: false
+        default: ''
   release:
     types: [created]
 
@@ -59,3 +64,5 @@ jobs:
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEO4J2OWL_JAR_URL=${{ github.event.inputs.neo4j2owl_jar_url }}

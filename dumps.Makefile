@@ -2,7 +2,8 @@ SHELL=/bin/bash -o pipefail # This ensures that when you run a pipe, any command
 ROBOT=robot
 
 # Specifies the name of the log file used to record the time each target starts and ends.
-LOG_FILE=pipeline_dumps.log
+# Written to the output volume so the per-target timings survive the container.
+LOG_FILE=$(FINAL_DUMPS_DIR)/pipeline_dumps.log
 
 # Function to log start and end times, as well as errors
 define log
@@ -65,10 +66,10 @@ $(RAW_DUMPS_DIR)/construct_all.owl: $(RAW_DUMPS_DIR)/all.ttl
 		convert -f owl -o $@ $(STDOUT_FILTER))
 
 $(RAW_DUMPS_DIR)/inferred_annotation.owl: $(FINAL_DUMPS_DIR)/owlery.owl $(NEO4J2OWL_CONFIG)
-	$(call log, $@, java -jar $ $(SCRIPTS_DIR)/infer-annotate.jar $^ $(INFER_ANNOTATE_RELATION) $@)
+	$(call log, $@, java -jar $(SCRIPTS_DIR)/infer-annotate.jar $^ $(INFER_ANNOTATE_RELATION) $@)
 
 $(RAW_DUMPS_DIR)/unique_facets.owl: $(FINAL_DUMPS_DIR)/owlery.owl $(NEO4J2OWL_CONFIG)
-	$(call log, $@, java -jar $ $(SCRIPTS_DIR)/infer-annotate.jar $^ $(UNIQUE_FACETS_ANNOTATION) $@ true)
+	$(call log, $@, java -jar $(SCRIPTS_DIR)/infer-annotate.jar $^ $(UNIQUE_FACETS_ANNOTATION) $@ true)
 
 $(FINAL_DUMPS_DIR)/solr.json: $(FINAL_DUMPS_DIR)/obographs.json $(NEO4J2OWL_CONFIG)
 	python3 $(SCRIPTS_DIR)/obographs-solr.py $^ $@
@@ -82,8 +83,11 @@ $(FINAL_DUMPS_DIR)/solr.json: $(FINAL_DUMPS_DIR)/obographs.json $(NEO4J2OWL_CONF
 # DUMPS_OWLERY=$(DUMPS_OWLERY)
 CSV_IMPORTS="$(FINAL_DUMPS_DIR)/csv_imports"
 OWL2NEOCSV="$(SCRIPTS_DIR)/owl2neo4jcsv.jar"
-# jar requires a url with a file protocol
-NEO4J2OWL_CONFIG_FILE="file://$(readlink --canonicalize $CSV_IMPORTS)/neo4j2owl-config.yaml"
+# The jar requires a file:// url and resolves it relative to the import dir ($(CSV_IMPORTS)),
+# so this points at the copy made by the $(CSV_IMPORTS) target. (The previous
+# "$(readlink ...)" was a Make variable reference that expanded to empty, giving the
+# equivalent "file:///neo4j2owl-config.yaml".)
+NEO4J2OWL_CONFIG_FILE="file://neo4j2owl-config.yaml"
 
 $(CSV_IMPORTS):
 	mkdir -p $@
@@ -100,6 +104,7 @@ $(FINAL_DUMPS_DIR)/owlery.owl: $(patsubst %, $(RAW_DUMPS_DIR)/construct_%.owl, $
 	--ontology-iri "http://virtualflybrain.org/data/VFB/OWL/owlery.owl" -o $@ $(STDOUT_FILTER))
 
 pdb_csvs: $(FINAL_DUMPS_DIR)/pdb.owl | $(CSV_IMPORTS)
+	@echo "=== owl2neo4jcsv.jar: $$(unzip -p $(OWL2NEOCSV) META-INF/MANIFEST.MF | grep Implementation-Version | tr -d '\r' || echo 'version unknown'), sha256 $$(sha256sum $(OWL2NEOCSV) | cut -c1-12) ==="
 	$(call log, $@, java $(ROBOT_ARGS) -jar $(OWL2NEOCSV) $< "$(NEO4J2OWL_CONFIG_FILE)" $(CSV_IMPORTS))
 	@echo "=== Cleaning up CSVs: sort relationships ==="
 	@cd $(CSV_IMPORTS) && bash $(SCRIPTS_DIR)/csv_sorter.sh

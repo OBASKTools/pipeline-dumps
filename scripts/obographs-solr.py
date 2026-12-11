@@ -1,9 +1,9 @@
-"""OBOGraphs JSON to VFB SOLR document converter
+"""OBOGraphs JSON to OBASK SOLR document converter
 Created on July 26, 2020
 
 @author: matentzn
 
-This script translates the obographs json format to the native VFB solr format.
+This script translates the obographs json format to the native OBASK solr format.
 """
 
 import sys

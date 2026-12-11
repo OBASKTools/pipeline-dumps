@@ -54,6 +54,15 @@ COPY dumps.Makefile $WORKSPACE/Makefile
 RUN chmod +x $WORKSPACE/process.sh
 # COPY vfb*.txt $WORKSPACE/
 COPY /scripts $WORKSPACE/scripts
+
+# Optionally replace the bundled owl2neo4jcsv.jar with a released one, e.g.
+#   --build-arg NEO4J2OWL_JAR_URL=https://github.com/OBASKTools/neo4j2owl/releases/download/<tag>/owl2neo4jcsv.jar
+# Leave empty to use scripts/owl2neo4jcsv.jar.
+ARG NEO4J2OWL_JAR_URL=""
+RUN if [ -n "$NEO4J2OWL_JAR_URL" ]; then \
+      wget -q "$NEO4J2OWL_JAR_URL" -O $WORKSPACE/scripts/owl2neo4jcsv.jar && \
+      unzip -p $WORKSPACE/scripts/owl2neo4jcsv.jar META-INF/MANIFEST.MF | grep -q N2OImporterRunner; \
+    fi
 # COPY /shacl $WORKSPACE/shacl
 # COPY /shex $WORKSPACE/shex
 # COPY /test.ttl $WORKSPACE/

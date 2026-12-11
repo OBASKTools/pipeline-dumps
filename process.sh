@@ -4,8 +4,8 @@ set -e
 set -o pipefail
 
 echo "process started"
-echo "Start: vfb-pipeline-dumps"
-echo "VFBTIME:"
+echo "Start: obask-pipeline-dumps"
+echo "OBASKTIME:"
 date
 
 ## get remote configs
@@ -18,7 +18,7 @@ export RAW_DUMPS_DIR=$OUTDIR/raw
 export FINAL_DUMPS_DIR=$OUTDIR/dumps
 export SPARQL_DIR=$CONF_DIR/sparql
 export SCRIPTS_DIR=$WORKSPACE/scripts
-#export VFB_CONFIG=${VFB_CONFIG}
+#export OBASK_CONFIG=${OBASK_CONFIG}
 export NEO4J2OWL_CONFIG=${CONF_DIR}/neo4j2owl-config.yaml
 export SPARQL_ENDPOINT=${SPARQL_ENDPOINT}
 export DUMPS_SOLR=${DUMPS_SOLR}
@@ -32,14 +32,14 @@ mkdir -p $FINAL_DUMPS_DIR $RAW_DUMPS_DIR
 find $FINAL_DUMPS_DIR -type f -delete
 find $RAW_DUMPS_DIR -type f -delete
 
-echo "VFBTIME:"
+echo "OBASKTIME:"
 date
 
 echo '** Executing pipeline.. **'
 
 make all
 
-echo "End: vfb-pipeline-dumps"
-echo "VFBTIME:"
+echo "End: obask-pipeline-dumps"
+echo "OBASKTIME:"
 date
 echo "process complete"

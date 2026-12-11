@@ -10,14 +10,14 @@ ARG CONF_BRANCH
 ENV CONF_BASE=/opt/conf_base
 ENV CONF_DIR=${CONF_BASE}/config/dumps
 
-ENV WORKSPACE=/opt/VFB
+ENV WORKSPACE=/opt/OBASK
 ENV VALIDATE=true
 ENV VALIDATESHEX=true
 ENV VALIDATESHACL=true
 
 # This is appended to all ROBOT commands. It basically filters out all lines in stdout that match the grep.
 
-ENV PATH "/opt/VFB/:/opt/VFB/shacl/bin:$PATH"
+ENV PATH "/opt/OBASK/:/opt/OBASK/shacl/bin:$PATH"
 
 RUN pip3 install wheel requests psycopg2 pandas base36 PyYAML
 
@@ -59,7 +59,7 @@ ENV UNIQUE_FACETS_ANNOTATION=http://n2o.neo/property/uniqueFacets
 COPY process.sh $WORKSPACE/process.sh
 COPY dumps.Makefile $WORKSPACE/Makefile
 RUN chmod +x $WORKSPACE/process.sh
-# COPY vfb*.txt $WORKSPACE/
+# COPY obask*.txt $WORKSPACE/
 COPY /scripts $WORKSPACE/scripts
 
 # Optionally replace the bundled owl2neo4jcsv.jar with a released one, e.g.
@@ -74,4 +74,4 @@ RUN if [ -n "$NEO4J2OWL_JAR_URL" ]; then \
 # COPY /shex $WORKSPACE/shex
 # COPY /test.ttl $WORKSPACE/
 
-CMD ["/opt/VFB/process.sh"]
+CMD ["/opt/OBASK/process.sh"]

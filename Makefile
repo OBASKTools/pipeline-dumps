@@ -1,8 +1,8 @@
 
 # Building docker image
 VERSION = "v0.0.1"
-IM=matentzn/vfb-pipeline-dumps
-OUTDIR=~/data/vfb
+IM=obasktools/pipeline-dumps
+OUTDIR=~/data/obask
 # SPARQL_ENDPOINT=http://ts.p2.virtualflybrain.org/rdf4j-server/repositories/vfb
 
 docker-build-no-cache:

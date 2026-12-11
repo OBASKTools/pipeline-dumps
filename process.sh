@@ -5,7 +5,7 @@ set -o pipefail
 
 echo "process started"
 echo "Start: obask-pipeline-dumps"
-echo "OBASKTIME:"
+echo "OBASK_TIME:"
 date
 
 ## get remote configs
@@ -32,7 +32,7 @@ mkdir -p $FINAL_DUMPS_DIR $RAW_DUMPS_DIR
 find $FINAL_DUMPS_DIR -type f -delete
 find $RAW_DUMPS_DIR -type f -delete
 
-echo "OBASKTIME:"
+echo "OBASK_TIME:"
 date
 
 echo '** Executing pipeline.. **'
@@ -40,6 +40,6 @@ echo '** Executing pipeline.. **'
 make all
 
 echo "End: obask-pipeline-dumps"
-echo "OBASKTIME:"
+echo "OBASK_TIME:"
 date
 echo "process complete"

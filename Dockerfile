@@ -62,12 +62,17 @@ RUN chmod +x $WORKSPACE/process.sh
 # COPY obask*.txt $WORKSPACE/
 COPY /scripts $WORKSPACE/scripts
 
-# Optionally replace the bundled owl2neo4jcsv.jar with a released one, e.g.
-#   --build-arg NEO4J2OWL_JAR_URL=https://github.com/OBASKTools/neo4j2owl/releases/download/<tag>/owl2neo4jcsv.jar
-# Leave empty to use scripts/owl2neo4jcsv.jar.
-ARG NEO4J2OWL_JAR_URL=""
+# owl2neo4jcsv.jar comes from a neo4j2owl release, pinned by URL and sha256. It replaces the
+# older scripts/owl2neo4jcsv.jar. To try another jar, pass --build-arg NEO4J2OWL_JAR_URL=<url>
+# and either its NEO4J2OWL_JAR_SHA256 or an empty one to skip the check. An empty URL keeps
+# scripts/owl2neo4jcsv.jar.
+ARG NEO4J2OWL_JAR_URL="https://github.com/OBASKTools/neo4j2owl/releases/download/2.1.0/owl2neo4jcsv.jar"
+ARG NEO4J2OWL_JAR_SHA256="c3c784e6554cf232e85c9b2f6b7aa98b3fb7d255d6657baf832cf7347195eddf"
 RUN if [ -n "$NEO4J2OWL_JAR_URL" ]; then \
       wget -q "$NEO4J2OWL_JAR_URL" -O $WORKSPACE/scripts/owl2neo4jcsv.jar && \
+      if [ -n "$NEO4J2OWL_JAR_SHA256" ]; then \
+        echo "$NEO4J2OWL_JAR_SHA256  $WORKSPACE/scripts/owl2neo4jcsv.jar" | sha256sum -c - ; \
+      fi && \
       unzip -p $WORKSPACE/scripts/owl2neo4jcsv.jar META-INF/MANIFEST.MF | grep -q N2OImporterRunner; \
     fi
 # COPY /shacl $WORKSPACE/shacl

@@ -66,8 +66,8 @@ COPY /scripts $WORKSPACE/scripts
 # older scripts/owl2neo4jcsv.jar. To try another jar, pass --build-arg NEO4J2OWL_JAR_URL=<url>
 # and either its NEO4J2OWL_JAR_SHA256 or an empty one to skip the check. An empty URL keeps
 # scripts/owl2neo4jcsv.jar.
-ARG NEO4J2OWL_JAR_URL="https://github.com/OBASKTools/neo4j2owl/releases/download/2.1.1/owl2neo4jcsv.jar"
-ARG NEO4J2OWL_JAR_SHA256="654611d1ebb2adbd0d53195b043c9b0805f1eac114163948743c8ddb966a0589"
+ARG NEO4J2OWL_JAR_URL="https://github.com/OBASKTools/neo4j2owl/releases/download/2.1.2/owl2neo4jcsv.jar"
+ARG NEO4J2OWL_JAR_SHA256="1fb56c79ddfb9219a9091ce3bf66c8487729ed7167a4135ec15fdda9a5417785"
 RUN if [ -n "$NEO4J2OWL_JAR_URL" ]; then \
       wget -q "$NEO4J2OWL_JAR_URL" -O $WORKSPACE/scripts/owl2neo4jcsv.jar && \
       if [ -n "$NEO4J2OWL_JAR_SHA256" ]; then \

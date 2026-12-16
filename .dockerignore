@@ -1,0 +1,9 @@
+# Keep the build context small: only Dockerfile, process.sh, dumps.Makefile and scripts/ are used.
+.git
+.github
+.idea
+**/__pycache__
+# A 144 MB sample output, not used by the image.
+solr.json
+# Replaced by the pinned neo4j2owl release that the Dockerfile downloads.
+scripts/owl2neo4jcsv.jar

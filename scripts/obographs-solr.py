@@ -37,11 +37,11 @@ def parse_config(curie_map_file):
 
 def get_string_derivatives(label):
     label_alpha = re.sub('[^0-9a-zA-Z ]+', ' ', label)
-    label_alpha = re.sub('\s+', ' ', label_alpha)
-    label_split_numerics_alpha = re.sub('(?<=\d)(?!\d)|(?<!\d)(?=\d)', ' ', label_alpha)
-    label_split_numerics_alpha_camel = re.sub("([a-z])([A-Z])","\g<1> \g<2>",label_split_numerics_alpha)
-    label_split_numerics_alpha = re.sub('\s+', ' ', label_split_numerics_alpha)
-    label_split_numerics_alpha_camel = re.sub('\s+', ' ', label_split_numerics_alpha_camel)
+    label_alpha = re.sub(r'\s+', ' ', label_alpha)
+    label_split_numerics_alpha = re.sub(r'(?<=\d)(?!\d)|(?<!\d)(?=\d)', ' ', label_alpha)
+    label_split_numerics_alpha_camel = re.sub("([a-z])([A-Z])",r"\g<1> \g<2>",label_split_numerics_alpha)
+    label_split_numerics_alpha = re.sub(r'\s+', ' ', label_split_numerics_alpha)
+    label_split_numerics_alpha_camel = re.sub(r'\s+', ' ', label_split_numerics_alpha_camel)
 
     return [label_alpha.strip(), label_split_numerics_alpha.strip(),label_split_numerics_alpha_camel.strip()]
 
@@ -82,6 +82,11 @@ def obographs2solr(obo, curie_map, filters):
     edge = construct_edge_dict(obo['graphs'][0]['nodes'], obo['graphs'][0]['edges'])
     for g in obo['graphs']:
         for e in g["nodes"]:
+            # ROBOT 1.9 (obographs 0.3) also writes a node for every entity that is only
+            # referenced, and for unlabelled subset properties that only carry a comment.
+            # ROBOT 1.7 left those out; skip them so they do not become empty search documents.
+            if 'lbl' not in e and not (set(e.get('meta', {})) - {'comments'}):
+                continue
             se = dict()
             id = e["id"]
             id_meta = get_id_variants(id, curie_map)

@@ -107,7 +107,7 @@ pdb_csvs: $(FINAL_DUMPS_DIR)/pdb.owl | $(CSV_IMPORTS)
 	@echo "=== owl2neo4jcsv.jar: $$(unzip -p $(OWL2NEOCSV) META-INF/MANIFEST.MF | grep Implementation-Version | tr -d '\r' || echo 'version unknown'), sha256 $$(sha256sum $(OWL2NEOCSV) | cut -c1-12) ==="
 	$(call log, $@, java $(ROBOT_ARGS) -jar $(OWL2NEOCSV) $< "$(NEO4J2OWL_CONFIG_FILE)" $(CSV_IMPORTS))
 	@echo "=== Cleaning up CSVs: sort relationships ==="
-	@cd $(CSV_IMPORTS) && bash $(SCRIPTS_DIR)/csv_sorter.sh
+	@python3 $(SCRIPTS_DIR)/csv_sorter.py $(CSV_IMPORTS)
 	@echo "=== Print Timer Logs ==="
 	@cat $(LOG_FILE)
 

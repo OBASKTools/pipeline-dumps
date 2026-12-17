@@ -58,8 +58,8 @@ RUN wget -q https://github.com/ontodev/robot/releases/download/$ROBOT_VERSION/ro
 # another jar, pass --build-arg NEO4J2OWL_JAR_URL=<url> and either its
 # NEO4J2OWL_JAR_SHA256 or an empty one to skip the check. (scripts/owl2neo4jcsv.jar in
 # the repository is no longer copied into the image; see .dockerignore.)
-ARG NEO4J2OWL_JAR_URL="https://github.com/OBASKTools/neo4j2owl/releases/download/2.1.2/owl2neo4jcsv.jar"
-ARG NEO4J2OWL_JAR_SHA256="1fb56c79ddfb9219a9091ce3bf66c8487729ed7167a4135ec15fdda9a5417785"
+ARG NEO4J2OWL_JAR_URL="https://github.com/OBASKTools/neo4j2owl/releases/download/2.1.3/owl2neo4jcsv.jar"
+ARG NEO4J2OWL_JAR_SHA256="879c508de6a0187abf73a5f377d7cc038955fcfcdf0679a2f3e5862dc227bdcb"
 RUN wget -q "$NEO4J2OWL_JAR_URL" -O $WORKSPACE/scripts/owl2neo4jcsv.jar && \
     if [ -n "$NEO4J2OWL_JAR_SHA256" ]; then \
       echo "$NEO4J2OWL_JAR_SHA256  $WORKSPACE/scripts/owl2neo4jcsv.jar" | sha256sum -c - ; \
